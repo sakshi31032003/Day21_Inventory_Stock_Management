@@ -1,17 +1,23 @@
 
+import os
 from pathlib import Path
+from dotenv import load_dotenv
 
+# Base Directory
 BASE_DIR = Path(__file__).resolve().parent.parent
 
+# Load Environment Variables
+load_dotenv(BASE_DIR / '.env')
+
 # Security
-SECRET_KEY = 'REPLACE_WITH_YOUR_EXISTING_SECRET_KEY'
+SECRET_KEY = os.getenv('DJANGO_SECRET_KEY')
 
 DEBUG = True
 
 ALLOWED_HOSTS = []
 
 
-# Installed Applications
+# Application Definition
 INSTALLED_APPS = [
     'django.contrib.admin',
     'django.contrib.auth',
@@ -20,12 +26,12 @@ INSTALLED_APPS = [
     'django.contrib.messages',
     'django.contrib.staticfiles',
 
-    # Django REST Framework
+    # Third Party Apps
     'rest_framework',
     'django_filters',
     'drf_spectacular',
 
-    # Custom Applications
+    # Local Apps
     'products',
     'categories',
     'suppliers',
@@ -45,6 +51,7 @@ MIDDLEWARE = [
 ]
 
 
+# URL Configuration
 ROOT_URLCONF = 'config.urls'
 
 
@@ -65,15 +72,19 @@ TEMPLATES = [
 ]
 
 
+# WSGI Application
 WSGI_APPLICATION = 'config.wsgi.application'
 
 
-# Database (Temporary SQLite)
-# PostgreSQL configuration will be added later.
+# Database Configuration - PostgreSQL
 DATABASES = {
     'default': {
-        'ENGINE': 'django.db.backends.sqlite3',
-        'NAME': BASE_DIR / 'db.sqlite3',
+        'ENGINE': 'django.db.backends.postgresql',
+        'NAME': os.getenv('DB_NAME'),
+        'USER': os.getenv('DB_USER'),
+        'PASSWORD': os.getenv('DB_PASSWORD'),
+        'HOST': os.getenv('DB_HOST', 'localhost'),
+        'PORT': os.getenv('DB_PORT', '5432'),
     }
 }
 
@@ -113,13 +124,7 @@ STATIC_URL = 'static/'
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 
 
-# Django REST Framework Configuration
+# Django REST Framework
 REST_FRAMEWORK = {
-    'DEFAULT_PERMISSION_CLASSES': [
-        'rest_framework.permissions.AllowAny',
-    ],
-    'DEFAULT_PAGINATION_CLASS':
-        'rest_framework.pagination.PageNumberPagination',
-    'PAGE_SIZE': 10,
+    'DEFAULT_SCHEMA_CLASS': 'drf_spectacular.openapi.AutoSchema',
 }
-
