@@ -1,6 +1,7 @@
 
 from rest_framework import viewsets
 from rest_framework import status
+from rest_framework.filters import SearchFilter
 
 from .models import Product
 from .serializers import ProductSerializer
@@ -11,6 +12,10 @@ class ProductViewSet(viewsets.ModelViewSet):
 
     queryset = Product.objects.all()
     serializer_class = ProductSerializer
+
+    # Search by Product Name or SKU
+    filter_backends = [SearchFilter]
+    search_fields = ['name', 'sku']
 
     # GET - All Products
     def list(self, request, *args, **kwargs):
