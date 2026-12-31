@@ -1,5 +1,5 @@
+
 from rest_framework.views import exception_handler
-from rest_framework.response import Response
 
 
 def custom_exception_handler(exc, context):
@@ -8,13 +8,19 @@ def custom_exception_handler(exc, context):
 
     if response is not None:
 
-        return Response(
-            {
-                "success": False,
-                "message": "Validation failed!",
-                "errors": response.data
-            },
-            status=response.status_code
-        )
+        if response.status_code == 404:
+            message = "Product not found!"
 
-    return None
+        elif response.status_code == 400:
+            message = "Validation failed!"
+
+        else:
+            message = "Request failed!"
+
+        response.data = {
+            "success": False,
+            "message": message,
+            "errors": response.data
+        }
+
+    return response

@@ -3,9 +3,11 @@ from rest_framework import viewsets
 from rest_framework import status
 from rest_framework.filters import SearchFilter
 
+from django.db.models.deletion import ProtectedError
+
 from .models import Product
 from .serializers import ProductSerializer
-from config.responses import success_response
+from config.responses import success_response, error_response
 
 
 class ProductViewSet(viewsets.ModelViewSet):
@@ -72,8 +74,21 @@ class ProductViewSet(viewsets.ModelViewSet):
     # DELETE - Delete Product
     def destroy(self, request, *args, **kwargs):
         instance = self.get_object()
-        self.perform_destroy(instance)
 
-        return success_response(
-            "Product deleted successfully!"
-        )
+        try:
+            self.perform_destroy(instance)
+
+            return success_response(
+                "Product deleted successfully!"
+            )
+
+        except ProtectedError:
+            return error_response(
+                "Product cannot be deleted because stock movements exist!",
+                errors={
+                    "product": [
+                        "This product is linked to stock movement records."
+                    ]
+                },
+                status_code=status.HTTP_409_CONFLICT
+            )
